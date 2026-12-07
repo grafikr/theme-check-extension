@@ -34,8 +34,8 @@ describe('FileNamingConvention', () => {
   ])('reports %s', async (path) => {
     const offenses = await run(path);
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]?.message).toMatch(/expected pattern/);
-    expect(offenses[0]?.start.index).toBe(0);
+    expect(offenses.at(0)?.message).toMatch(/expected pattern/);
+    expect(offenses.at(0)?.start.index).toBe(0);
   });
 
   it('only checks the basename, never parent directories', async () => {
@@ -53,13 +53,13 @@ describe('FileNamingConvention', () => {
     expect(await run('snippets/ui-button.liquid', settings)).toHaveLength(0);
     const offenses = await run('snippets/button.liquid', settings);
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]?.message).toContain('^ui-[a-z-]+$');
+    expect(offenses.at(0)?.message).toContain('^ui-[a-z-]+$');
     expect(await run('blocks/hero-banner.liquid', settings)).toHaveLength(0);
   });
 
   it('reports an invalid regex instead of throwing', async () => {
     const offenses = await run('snippets/product-card.liquid', { snippets: '([' });
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]?.message).toMatch(/Invalid regular expression/);
+    expect(offenses.at(0)?.message).toMatch(/Invalid regular expression/);
   });
 });
