@@ -48,7 +48,7 @@ describe('RedundantPresetSettings', () => {
     const offenses = await run({ [sectionFile]: source });
 
     expect(offenses).toHaveLength(1);
-    const { start, end } = offenses[0]!;
+    const { start, end } = offenses.at(0)!;
     expect(source.slice(start.index, end.index)).toBe('"heading": "Hello"');
   });
 
@@ -83,7 +83,7 @@ describe('RedundantPresetSettings', () => {
       }),
     });
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]!.message).toContain(`'columns'`);
+    expect(offenses.at(0)!.message).toContain(`'columns'`);
   });
 
   it('reports nested theme block settings equal to the block default (array and hash form)', async () => {
@@ -150,7 +150,7 @@ describe('RedundantPresetSettings', () => {
       }),
     });
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]!.message).toContain(`'title'`);
+    expect(offenses.at(0)!.message).toContain(`'title'`);
   });
 
   it('compares object and array values deeply', async () => {
@@ -165,7 +165,7 @@ describe('RedundantPresetSettings', () => {
       }),
     });
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]!.message).toContain(`'list'`);
+    expect(offenses.at(0)!.message).toContain(`'list'`);
   });
 
   it('does not report on non-section/block files', async () => {
