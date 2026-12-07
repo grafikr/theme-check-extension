@@ -19,7 +19,7 @@ describe('NoUnusedSchemaSetting', () => {
     const source = `<p>{{ section.settings.used }}</p>${schema(`${text('used')}, ${text('unused')}`)}`;
     const offenses = await run(source);
     expect(offenses).toHaveLength(1);
-    expect(source.slice(offenses[0]?.start.index, offenses[0]?.end.index)).toBe('"unused"');
+    expect(source.slice(offenses.at(0)?.start.index, offenses.at(0)?.end.index)).toBe('"unused"');
   });
 
   it('reports in block files using block.settings', async () => {

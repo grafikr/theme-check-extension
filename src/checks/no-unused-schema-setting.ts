@@ -33,7 +33,8 @@ export const NoUnusedSchemaSetting: LiquidCheckDefinition = {
 
     return {
       async VariableLookup({ name, lookups }) {
-        const [first, second] = lookups;
+        const first = lookups.at(0);
+        const second = lookups.at(1);
 
         if (name === 'settings') {
           if (first?.type === 'String') usedIds.add(first.value);
