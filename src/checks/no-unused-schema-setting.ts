@@ -10,10 +10,6 @@ import {
   SourceCodeType,
 } from '@shopify/theme-check-common';
 
-const DISPLAY_ONLY_TYPES = new Set(['header', 'paragraph']);
-
-type DeclaredSetting = { id: string; index: number };
-
 export const NoUnusedSchemaSetting: LiquidCheckDefinition = {
   meta: {
     code: 'NoUnusedSchemaSetting',
@@ -33,86 +29,56 @@ export const NoUnusedSchemaSetting: LiquidCheckDefinition = {
     }
 
     const usedIds = new Set<string>();
-    let passesWholeObject = false;
-    let declared: DeclaredSetting[] = [];
-    let ast: Parameters<typeof nodeAtPath>[0] | undefined;
-    let offset = 0;
+    let hasDynamicAccess = false;
 
     return {
-      async LiquidRawTag(node) {
-        if (node.name !== 'schema' || node.body.kind !== 'json') {
+      async VariableLookup({ name, lookups }) {
+        const [first, second] = lookups;
+
+        if (name === 'settings') {
+          if (first?.type === 'String') usedIds.add(first.value);
           return;
         }
 
-        const result = (await getSchema(context)) ?? {};
-        const { validSchema } = result;
-        if (!result.ast || result.ast instanceof Error || !validSchema || validSchema instanceof Error) {
+        if ((name !== 'section' && name !== 'block') || first?.type !== 'String' || first.value !== 'settings') {
           return;
         }
 
-        const settings = 'settings' in validSchema ? validSchema.settings : undefined;
-        if (!Array.isArray(settings)) {
-          return;
-        }
-
-        ast = result.ast;
-        offset = node.blockStartPosition.end;
-        declared = [];
-        settings.forEach((setting, index) => {
-          if (!setting.id || DISPLAY_ONLY_TYPES.has(setting.type)) {
-            return;
-          }
-          declared.push({ id: setting.id, index });
-        });
-      },
-
-      async VariableLookup(node) {
-        const { name, lookups } = node;
-        if (name !== 'section' && name !== 'block' && name !== 'settings') {
-          return;
-        }
-
-        // `section.settings.<id>` / `block.settings.<id>` read from lookups[1].
-        // `settings.<id>` (global form) is also counted as a usage to stay conservative.
-        let accessorPos = 0;
-        if (name !== 'settings') {
-          const first = lookups[0];
-          if (!first || first.type !== 'String' || first.value !== 'settings') {
-            return;
-          }
-          accessorPos = 1;
-        }
-
-        const accessor = lookups[accessorPos];
-        if (accessor?.type === 'String') {
-          usedIds.add(accessor.value);
-        } else if (name !== 'settings') {
-          // Whole object passed around, or dynamic access: we cannot know what is read.
-          passesWholeObject = true;
+        if (second?.type === 'String') {
+          usedIds.add(second.value);
+        } else {
+          hasDynamicAccess = true;
         }
       },
 
       async onCodePathEnd() {
-        if (!ast || passesWholeObject) {
+        if (hasDynamicAccess) {
           return;
         }
 
-        for (const { id, index } of declared) {
-          if (usedIds.has(id)) {
-            continue;
+        const schema = await getSchema(context);
+        const validSchema = schema?.validSchema;
+        if (!schema || schema.ast instanceof Error || !validSchema || validSchema instanceof Error) {
+          return;
+        }
+
+        const { ast, offset } = schema;
+        validSchema.settings?.forEach((setting, index) => {
+          if (!setting.id || usedIds.has(setting.id)) {
+            return;
           }
 
           const idNode = nodeAtPath(ast, ['settings', index, 'id']);
           if (!idNode) {
-            continue;
+            return;
           }
 
           context.report({
-            message: `The setting '${id}' is declared in the schema but never used.`,
+            message: `The setting '${setting.id}' is declared in the schema but never used.`,
             startIndex: offset + getLocStart(idNode),
             endIndex: offset + getLocEnd(idNode),
           });
-        }
+        });
       },
     };
   },
