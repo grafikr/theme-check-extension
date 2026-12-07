@@ -1,11 +1,4 @@
-import type {
-  Context,
-  JSONNode,
-  LiquidCheckDefinition,
-  Preset,
-  Setting,
-  SourceCodeType as SourceCodeTypes,
-} from '@shopify/theme-check-common';
+import type { LiquidCheckDefinition, Preset, Setting } from '@shopify/theme-check-common';
 import {
   getLocEnd,
   getLocStart,
@@ -17,53 +10,17 @@ import {
   SourceCodeType,
 } from '@shopify/theme-check-common';
 
-type CheckContext = Context<SourceCodeTypes.LiquidHtml>;
-type Path = (string | number)[];
-type PresetBlocks = Preset.PresetBlockHash | Preset.PresetBlockForArray[] | undefined;
+type PresetNode = { settings?: Setting.Values; blocks?: Record<string, Preset.Block> | Preset.Block[] };
 
-const isEqual = (a: unknown, b: unknown): boolean => {
-  if (a === b) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-
-  const aKeys = Object.keys(a);
-  const bKeys = Object.keys(b);
-  if (aKeys.length !== bKeys.length) return false;
-
-  return aKeys.every((key) => isEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
-};
-
-const findProperty = (ast: JSONNode, settingsPath: Path, id: string): JSONNode | undefined => {
-  const settingsNode = nodeAtPath(ast, settingsPath);
-  if (settingsNode?.type !== 'Object') return undefined;
-  return settingsNode.children.find((property) => property.key.value === id);
-};
-
-const reportRedundantSettings = (
-  context: CheckContext,
-  offset: number,
-  ast: JSONNode,
-  settingsPath: Path,
-  values: Setting.Values | undefined,
-  definitions: Setting.Any[] | undefined,
-): void => {
-  if (!values || typeof values !== 'object' || !definitions) return;
-
-  for (const [id, value] of Object.entries(values)) {
-    const definition = definitions.find((setting) => 'id' in setting && setting.id === id);
-    if (!definition || !('default' in definition) || definition.default === undefined) continue;
-    if (!isEqual(value, definition.default)) continue;
-
-    const propertyNode = findProperty(ast, settingsPath, id);
-    if (!propertyNode) continue;
-
-    context.report({
-      message: `Setting '${id}' is set to its default value (${JSON.stringify(value)}) and can be omitted from the preset.`,
-      startIndex: offset + getLocStart(propertyNode),
-      endIndex: offset + getLocEnd(propertyNode),
-    });
-  }
-};
+const isEqual = (a: any, b: any): boolean =>
+  a === b ||
+  (typeof a === 'object' &&
+    typeof b === 'object' &&
+    a !== null &&
+    b !== null &&
+    Array.isArray(a) === Array.isArray(b) &&
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(a).every((key) => isEqual(a[key], b[key])));
 
 export const RedundantPresetSettings: LiquidCheckDefinition = {
   meta: {
@@ -96,55 +53,57 @@ export const RedundantPresetSettings: LiquidCheckDefinition = {
         }
 
         const offset = node.blockStartPosition.end;
-        const ownSettings = validSchema.settings ?? [];
 
         // Local (section) blocks are defined inline with a `name`. When present, top-level preset
         // blocks refer to them rather than to theme blocks in `blocks/*.liquid`.
-        const localBlocks = (validSchema.blocks ?? []).filter(
-          (block): block is typeof block & { name: string; settings?: Setting.Any[] } => 'name' in block,
-        );
+        const localBlocks = (validSchema.blocks ?? []).filter((block) => 'name' in block) as {
+          type: string;
+          settings?: Setting.Any[];
+        }[];
 
-        const resolveBlockSettings = async (type: string, depth: number): Promise<Setting.Any[] | undefined> => {
+        const resolveBlockSettings = async (type: string, depth: number) => {
           if (depth === 0 && localBlocks.length > 0) {
             return localBlocks.find((block) => block.type === type)?.settings;
           }
 
-          const blockSchema = await context.getBlockSchema?.(type);
-          const validBlockSchema = blockSchema?.validSchema;
-          if (!validBlockSchema || validBlockSchema instanceof Error) return undefined;
-          return validBlockSchema.settings;
+          const blockSchema = (await context.getBlockSchema?.(type))?.validSchema;
+          return blockSchema instanceof Error ? undefined : blockSchema?.settings;
         };
 
-        const visitBlocks = async (blocks: PresetBlocks, path: Path, depth: number): Promise<void> => {
-          if (!blocks) return;
+        const visit = async (
+          item: PresetNode,
+          path: (string | number)[],
+          definitions: Setting.Any[] | undefined,
+          depth: number,
+        ): Promise<void> => {
+          const settingsNode = nodeAtPath(ast, [...path, 'settings']);
 
-          const entries: [string | number, Preset.Block][] = Array.isArray(blocks)
-            ? blocks.map((block, index) => [index, block])
-            : Object.entries(blocks);
+          for (const [id, value] of Object.entries(item.settings ?? {})) {
+            const definition = definitions?.find((setting) => 'id' in setting && setting.id === id);
+            if (!definition || !('default' in definition) || !isEqual(value, definition.default)) continue;
+
+            const propertyNode =
+              settingsNode?.type === 'Object' && settingsNode.children.find((property) => property.key.value === id);
+            if (!propertyNode) continue;
+
+            context.report({
+              message: `Setting '${id}' is set to its default value (${JSON.stringify(value)}) and can be omitted from the preset.`,
+              startIndex: offset + getLocStart(propertyNode),
+              endIndex: offset + getLocEnd(propertyNode),
+            });
+          }
 
           await Promise.all(
-            entries.map(async ([key, block]) => {
-              if (!block || typeof block !== 'object') return;
-              const blockPath = [...path, key];
-
-              if (block.settings && typeof block.type === 'string') {
-                const settings = await resolveBlockSettings(block.type, depth);
-                reportRedundantSettings(context, offset, ast, [...blockPath, 'settings'], block.settings, settings);
-              }
-
-              await visitBlocks(block.blocks, [...blockPath, 'blocks'], depth + 1);
-            }),
+            Object.entries(item.blocks ?? {}).map(async ([key, block]) =>
+              visit(block, [...path, 'blocks', key], await resolveBlockSettings(block.type, depth), depth + 1),
+            ),
           );
         };
 
         await Promise.all(
-          (validSchema.presets ?? []).map(async (preset, index) => {
-            reportRedundantSettings(context, offset, ast, ['presets', index, 'settings'], preset.settings, ownSettings);
-
-            if ('blocks' in preset) {
-              await visitBlocks(preset.blocks, ['presets', index, 'blocks'], 0);
-            }
-          }),
+          (validSchema.presets ?? []).map((preset, index) =>
+            visit(preset as PresetNode, ['presets', index], validSchema.settings, 0),
+          ),
         );
       },
     };
