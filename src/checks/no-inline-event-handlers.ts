@@ -19,7 +19,7 @@ export const NoInlineEventHandlers: LiquidCheckDefinition = {
 
   create(context) {
     const visit = ({ name }: { name: LiquidHtmlNode[] }) => {
-      const [nameNode] = name;
+      const nameNode = name.at(0);
       if (name.length !== 1 || nameNode?.type !== 'TextNode' || !EVENT_HANDLER_NAME.test(nameNode.value)) return;
 
       context.report({
