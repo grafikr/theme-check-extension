@@ -45,7 +45,7 @@ describe('NoInlineStyle', () => {
     it('with a static declaration', async () => {
       const offenses = await run('<div style="color: red"></div>');
       expect(offenses).toHaveLength(1);
-      expect(offenses[0]?.message).toMatch(/inline style/i);
+      expect(offenses.at(0)?.message).toMatch(/inline style/i);
     });
 
     it('with a declaration containing Liquid output', async () => {

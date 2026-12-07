@@ -37,7 +37,7 @@ export const NoInlineStyle: LiquidCheckDefinition = {
 
   create(context) {
     const visit = ({ name, value, position }: Attr) => {
-      const [nameNode] = name;
+      const nameNode = name.at(0);
       const isStyle = name.length === 1 && nameNode?.type === 'TextNode' && nameNode.value.toLowerCase() === 'style';
       if (!isStyle || !hasStaticDeclaration(flatten(value))) return;
 
