@@ -40,8 +40,8 @@ describe('RequireSettingDefault', () => {
     const source = makeSource({ settings: [{ type: 'checkbox', id: 'my_check', label: 'C' }] });
     const offenses = await run({ [sectionFile]: source });
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]!.message).toMatch(/my_check/);
-    const { start, end } = offenses[0]!;
+    expect(offenses.at(0)!.message).toMatch(/my_check/);
+    const { start, end } = offenses.at(0)!;
     expect(source.slice(start.index, end.index)).toBe('"my_check"');
   });
 
@@ -57,14 +57,14 @@ describe('RequireSettingDefault', () => {
     ];
     const offenses = await run({ [sectionFile]: makeSource({ settings }) }, { types: ['text'] });
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]!.message).toMatch(/'t'/);
+    expect(offenses.at(0)!.message).toMatch(/'t'/);
   });
 
   it('reports settings of nested section blocks', async () => {
     const blocks = [{ type: 'item', name: 'Item', settings: [{ type: 'checkbox', id: 'nested', label: 'N' }] }];
     const offenses = await run({ [sectionFile]: makeSource({ blocks }) });
     expect(offenses).toHaveLength(1);
-    expect(offenses[0]!.message).toMatch(/nested/);
+    expect(offenses.at(0)!.message).toMatch(/nested/);
   });
 
   it('reports settings in theme block files', async () => {
