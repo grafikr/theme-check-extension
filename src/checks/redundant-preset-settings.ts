@@ -21,6 +21,50 @@ type CheckContext = Context<SourceCodeTypes.LiquidHtml>;
 type Path = (string | number)[];
 type PresetBlocks = Preset.PresetBlockHash | Preset.PresetBlockForArray[] | undefined;
 
+const isEqual = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+
+  const aKeys = Object.keys(a);
+  const bKeys = Object.keys(b);
+  if (aKeys.length !== bKeys.length) return false;
+
+  return aKeys.every((key) => isEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+};
+
+const findProperty = (ast: JSONNode, settingsPath: Path, id: string): JSONNode | undefined => {
+  const settingsNode = nodeAtPath(ast, settingsPath);
+  if (settingsNode?.type !== 'Object') return undefined;
+  return settingsNode.children.find((property) => property.key.value === id);
+};
+
+const reportRedundantSettings = (
+  context: CheckContext,
+  offset: number,
+  ast: JSONNode,
+  settingsPath: Path,
+  values: Setting.Values | undefined,
+  definitions: Setting.Any[] | undefined,
+): void => {
+  if (!values || typeof values !== 'object' || !definitions) return;
+
+  for (const [id, value] of Object.entries(values)) {
+    const definition = definitions.find((setting) => 'id' in setting && setting.id === id);
+    if (!definition || !('default' in definition) || definition.default === undefined) continue;
+    if (!isEqual(value, definition.default)) continue;
+
+    const propertyNode = findProperty(ast, settingsPath, id);
+    if (!propertyNode) continue;
+
+    context.report({
+      message: `Setting '${id}' is set to its default value (${JSON.stringify(value)}) and can be omitted from the preset.`,
+      startIndex: offset + getLocStart(propertyNode),
+      endIndex: offset + getLocEnd(propertyNode),
+    });
+  }
+};
+
 export const RedundantPresetSettings: LiquidCheckDefinition = {
   meta: {
     code: 'RedundantPresetSettings',
@@ -106,47 +150,3 @@ export const RedundantPresetSettings: LiquidCheckDefinition = {
     };
   },
 };
-
-function reportRedundantSettings(
-  context: CheckContext,
-  offset: number,
-  ast: JSONNode,
-  settingsPath: Path,
-  values: Setting.Values | undefined,
-  definitions: Setting.Any[] | undefined,
-) {
-  if (!values || typeof values !== 'object' || !definitions) return;
-
-  for (const [id, value] of Object.entries(values)) {
-    const definition = definitions.find((setting) => 'id' in setting && setting.id === id);
-    if (!definition || !('default' in definition) || definition.default === undefined) continue;
-    if (!isEqual(value, definition.default)) continue;
-
-    const propertyNode = findProperty(ast, settingsPath, id);
-    if (!propertyNode) continue;
-
-    context.report({
-      message: `Setting '${id}' is set to its default value (${JSON.stringify(value)}) and can be omitted from the preset.`,
-      startIndex: offset + getLocStart(propertyNode),
-      endIndex: offset + getLocEnd(propertyNode),
-    });
-  }
-}
-
-function findProperty(ast: JSONNode, settingsPath: Path, id: string): JSONNode | undefined {
-  const settingsNode = nodeAtPath(ast, settingsPath);
-  if (settingsNode?.type !== 'Object') return undefined;
-  return settingsNode.children.find((property) => property.key.value === id);
-}
-
-function isEqual(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-
-  const aKeys = Object.keys(a);
-  const bKeys = Object.keys(b);
-  if (aKeys.length !== bKeys.length) return false;
-
-  return aKeys.every((key) => isEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
-}
