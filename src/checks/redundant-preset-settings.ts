@@ -75,7 +75,7 @@ export const RedundantPresetSettings: LiquidCheckDefinition = {
           path: (string | number)[],
           definitions: Setting.Any[] | undefined,
           depth: number,
-        ): Promise<void> => {
+        ) => {
           const settingsNode = nodeAtPath(ast, [...path, 'settings']);
 
           for (const [id, value] of Object.entries(item.settings ?? {})) {
