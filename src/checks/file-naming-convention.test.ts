@@ -3,7 +3,12 @@ import { describe, expect, it } from 'bun:test';
 import { FileNamingConvention } from './file-naming-convention.js';
 
 const run = (path: string, settings: Record<string, unknown> = {}) =>
-  check({ [path]: '<div></div>' }, [FileNamingConvention], {}, { FileNamingConvention: { enabled: true, ...settings } });
+  check(
+    { [path]: '<div></div>' },
+    [FileNamingConvention],
+    {},
+    { FileNamingConvention: { enabled: true, ...settings } },
+  );
 
 describe('FileNamingConvention', () => {
   it.each([
@@ -35,7 +40,6 @@ describe('FileNamingConvention', () => {
 
   it('only checks the basename, never parent directories', async () => {
     expect(await run('sections/my-section.liquid')).toHaveLength(0);
-    // isSection() does not match nested paths (Shopify sections are flat), so they are skipped
     expect(await run('sections/Nested/BadName.liquid')).toHaveLength(0);
   });
 
@@ -50,7 +54,6 @@ describe('FileNamingConvention', () => {
     const offenses = await run('snippets/button.liquid', settings);
     expect(offenses).toHaveLength(1);
     expect(offenses[0]?.message).toContain('^ui-[a-z-]+$');
-    // other directories keep their defaults
     expect(await run('blocks/hero-banner.liquid', settings)).toHaveLength(0);
   });
 

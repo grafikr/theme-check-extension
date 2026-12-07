@@ -9,20 +9,13 @@ const schema = {
   sections: SchemaProp.string(`^${KEBAB_CASE}$`),
 };
 
-type Directory = keyof typeof schema;
-
-function getDirectory(uri: string): Directory | undefined {
+const getDirectory = (uri: string) => {
   if (isSnippet(uri)) return 'snippets';
   if (isBlock(uri)) return 'blocks';
   if (isSection(uri)) return 'sections';
-  return undefined;
-}
+};
 
-/** Returns the file name without directories and the `.liquid` extension. */
-function getBasename(uri: string): string {
-  const name = decodeURIComponent(uri.split('/').pop() ?? '');
-  return name.replace(/\.liquid$/, '');
-}
+const getBasename = (uri: string) => decodeURIComponent(uri.split('/').pop() ?? '').replace(/\.liquid$/, '');
 
 export const FileNamingConvention: LiquidCheckDefinition<typeof schema> = {
   meta: {
