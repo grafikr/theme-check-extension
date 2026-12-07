@@ -50,15 +50,6 @@ describe('RequireSettingDefault', () => {
     expect(await run({ [sectionFile]: makeSource({ settings }) })).toHaveLength(0);
   });
 
-  it('ignores display-only types even when configured', async () => {
-    const settings = [
-      { type: 'header', content: 'Heading' },
-      { type: 'paragraph', content: 'Text' },
-    ];
-    const offenses = await run({ [sectionFile]: makeSource({ settings }) }, { types: ['header', 'paragraph'] });
-    expect(offenses).toHaveLength(0);
-  });
-
   it('respects a custom type list', async () => {
     const settings = [
       { type: 'text', id: 't', label: 'T' },

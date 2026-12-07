@@ -15,8 +15,6 @@ const schema = {
   types: SchemaProp.array(SchemaProp.string(), ['range', 'select', 'checkbox', 'radio', 'text_alignment']),
 };
 
-const DISPLAY_ONLY_TYPES = new Set<string>(['header', 'paragraph']);
-
 export const RequireSettingDefault: LiquidCheckDefinition<typeof schema> = {
   meta: {
     code: 'RequireSettingDefault',
@@ -35,7 +33,7 @@ export const RequireSettingDefault: LiquidCheckDefinition<typeof schema> = {
       return {};
     }
 
-    const types = new Set<string>((context.settings.types ?? []).filter((type) => !DISPLAY_ONLY_TYPES.has(type)));
+    const types = new Set(context.settings.types);
 
     return {
       async LiquidRawTag(node) {
@@ -53,7 +51,7 @@ export const RequireSettingDefault: LiquidCheckDefinition<typeof schema> = {
 
         const checkSettings = (settings: Setting.Any[] | undefined, path: (string | number)[]) => {
           settings?.forEach((setting, index) => {
-            if (!types.has(setting.type) || (setting as { default?: unknown }).default !== undefined) {
+            if (!types.has(setting.type) || 'default' in setting) {
               return;
             }
 
@@ -72,7 +70,7 @@ export const RequireSettingDefault: LiquidCheckDefinition<typeof schema> = {
 
         checkSettings(validSchema.settings, ['settings']);
         validSchema.blocks?.forEach((block, index) => {
-          if ('settings' in block) {
+          if ('settings' in block && Array.isArray(block.settings)) {
             checkSettings(block.settings, ['blocks', index, 'settings']);
           }
         });
