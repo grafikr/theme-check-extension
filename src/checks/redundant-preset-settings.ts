@@ -102,7 +102,7 @@ export const RedundantPresetSettings: LiquidCheckDefinition = {
 
         await Promise.all(
           (validSchema.presets ?? []).map((preset, index) =>
-            visit(preset as PresetNode, ['presets', index], validSchema.settings, 0),
+            visit(preset, ['presets', index], validSchema.settings, 0),
           ),
         );
       },
