@@ -1,4 +1,4 @@
-import type { LiquidCheckDefinition, Preset, Setting } from '@shopify/theme-check-common';
+import type { LiquidCheckDefinition, Preset, Section, Setting } from '@shopify/theme-check-common';
 import {
   getLocEnd,
   getLocStart,
@@ -54,12 +54,7 @@ export const RedundantPresetSettings: LiquidCheckDefinition = {
 
         const offset = node.blockStartPosition.end;
 
-        // Local (section) blocks are defined inline with a `name`. When present, top-level preset
-        // blocks refer to them rather than to theme blocks in `blocks/*.liquid`.
-        const localBlocks = (validSchema.blocks ?? []).filter((block) => 'name' in block) as {
-          type: string;
-          settings?: Setting.Any[];
-        }[];
+        const localBlocks = (validSchema.blocks ?? []).filter((block) => 'name' in block) as Section.LocalBlock[];
 
         const resolveBlockSettings = async (type: string, depth: number) => {
           if (depth === 0 && localBlocks.length > 0) {
