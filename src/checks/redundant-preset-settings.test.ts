@@ -5,11 +5,8 @@ import { RedundantPresetSettings } from './redundant-preset-settings.js';
 const sectionFile = 'sections/my-section.liquid';
 const blockFile = 'blocks/my-block.liquid';
 
-const config = { RedundantPresetSettings: { enabled: true } };
-
-function liquid(schema: object): string {
-  return ['<div></div>', '{% schema %}', JSON.stringify(schema, null, 2), '{% endschema %}'].join('\n');
-}
+const liquid = (schema: object) =>
+  ['<div></div>', '{% schema %}', JSON.stringify(schema, null, 2), '{% endschema %}'].join('\n');
 
 const settings = [
   { type: 'text', id: 'heading', label: 'Heading', default: 'Hello' },
@@ -18,9 +15,8 @@ const settings = [
   { type: 'color', id: 'color', label: 'Color' },
 ];
 
-async function run(files: Record<string, string>) {
-  return check(files, [RedundantPresetSettings], {}, config);
-}
+const run = (files: Record<string, string>) =>
+  check(files, [RedundantPresetSettings], {}, { RedundantPresetSettings: { enabled: true } });
 
 describe('RedundantPresetSettings', () => {
   it('reports preset settings equal to their default', async () => {
