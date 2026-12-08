@@ -4,10 +4,4 @@ import { MaxSchemaSettings } from './checks/max-schema-settings.js';
 import { NoInlineEventHandlers } from './checks/no-inline-event-handlers.js';
 import { NoInlineStyle } from './checks/no-inline-style.js';
 
-export const checks = [
-  DeprecateSectionBlocks,
-  MaxLines,
-  MaxSchemaSettings,
-  NoInlineEventHandlers,
-  NoInlineStyle,
-];
+export const checks = [DeprecateSectionBlocks, MaxLines, MaxSchemaSettings, NoInlineEventHandlers, NoInlineStyle];
