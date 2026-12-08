@@ -1,6 +1,17 @@
 import { DeprecateSectionBlocks } from './checks/deprecate-section-blocks.js';
+import { FileNamingConvention } from './checks/file-naming-convention.js';
 import { MaxLines } from './checks/max-lines.js';
 import { MaxSchemaSettings } from './checks/max-schema-settings.js';
+import { NoInlineEventHandlers } from './checks/no-inline-event-handlers.js';
+import { NoInlineStyle } from './checks/no-inline-style.js';
 import { RequireLiquidDoc } from './checks/require-liquid-doc.js';
 
-export const checks = [DeprecateSectionBlocks, MaxLines, MaxSchemaSettings, RequireLiquidDoc];
+export const checks = [
+  DeprecateSectionBlocks,
+  FileNamingConvention,
+  MaxLines,
+  MaxSchemaSettings,
+  NoInlineEventHandlers,
+  NoInlineStyle,
+  RequireLiquidDoc,
+];
