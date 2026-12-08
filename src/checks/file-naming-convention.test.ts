@@ -83,6 +83,22 @@ describe('FileNamingConvention', () => {
     expect(offenses.at(0)?.message).toMatch(/Unknown format "SCREAMING_CASE"/);
   });
 
+  it.each(['toString', 'constructor', '__proto__'])(
+    'reports the inherited property %s as an unknown format',
+    async (format) => {
+      const offenses = await run('snippets/product-card.liquid', { format });
+      expect(offenses).toHaveLength(1);
+      expect(offenses.at(0)?.message).toContain(`Unknown format "${format}"`);
+    },
+  );
+
+  it('treats an empty custom pattern as unset', async () => {
+    expect(await run('snippets/product-card.liquid', { snippets: '' })).toHaveLength(0);
+    const offenses = await run('snippets/ProductCard.liquid', { snippets: '' });
+    expect(offenses).toHaveLength(1);
+    expect(offenses.at(0)?.message).toContain('expected format kebab-case');
+  });
+
   it('lets a custom pattern override the format', async () => {
     const settings = { format: 'snake_case', snippets: '^[A-Z]+$' };
     expect(await run('snippets/BUTTON.liquid', settings)).toHaveLength(0);

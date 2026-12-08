@@ -33,10 +33,11 @@ const getBasename = (uri: string) => decodeURIComponent(uri.split('/').pop() ?? 
 
 // Snippets and blocks may be prefixed with an underscore to mark them as private.
 const getFormatPattern = (format: string, directory: Directory) => {
-  const pattern = FORMATS[format];
-  if (!pattern) {
+  if (!Object.hasOwn(FORMATS, format)) {
     return;
   }
+
+  const pattern = FORMATS[format];
 
   return directory === 'sections' ? `^${pattern}$` : `^_?${pattern}$`;
 };
@@ -61,7 +62,8 @@ export const FileNamingConvention: LiquidCheckDefinition<typeof schema> = {
     }
 
     const { format } = context.settings;
-    const customPattern = context.settings[directory];
+    // An empty pattern counts as unset, so the directory falls back to `format`.
+    const customPattern = context.settings[directory] || undefined;
     const basename = getBasename(context.file.uri);
 
     return {
