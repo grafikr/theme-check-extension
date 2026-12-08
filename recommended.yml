@@ -13,3 +13,7 @@ MaxSchemaSettings:
 NoInlineEventHandlers:
   enabled: true
   severity: warning
+
+NoInlineStyle:
+  enabled: true
+  severity: warning
