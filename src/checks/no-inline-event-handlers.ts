@@ -20,7 +20,9 @@ export const NoInlineEventHandlers: LiquidCheckDefinition = {
   create(context) {
     const visit = ({ name }: { name: LiquidHtmlNode[] }) => {
       const nameNode = name.at(0);
-      if (name.length !== 1 || nameNode?.type !== 'TextNode' || !EVENT_HANDLER_NAME.test(nameNode.value)) return;
+      if (name.length !== 1 || nameNode?.type !== 'TextNode' || !EVENT_HANDLER_NAME.test(nameNode.value)) {
+        return;
+      }
 
       context.report({
         message: `Avoid inline event handler '${nameNode.value}'. Attach the listener in a component instead.`,
