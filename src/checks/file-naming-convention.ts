@@ -10,9 +10,15 @@ const schema = {
 };
 
 const getDirectory = (uri: string) => {
-  if (isSnippet(uri)) return 'snippets';
-  if (isBlock(uri)) return 'blocks';
-  if (isSection(uri)) return 'sections';
+  if (isSnippet(uri)) {
+    return 'snippets';
+  }
+  if (isBlock(uri)) {
+    return 'blocks';
+  }
+  if (isSection(uri)) {
+    return 'sections';
+  }
 };
 
 const getBasename = (uri: string) => decodeURIComponent(uri.split('/').pop() ?? '').replace(/\.liquid$/, '');
@@ -32,7 +38,9 @@ export const FileNamingConvention: LiquidCheckDefinition<typeof schema> = {
 
   create(context) {
     const directory = getDirectory(context.file.uri);
-    if (!directory) return {};
+    if (!directory) {
+      return {};
+    }
 
     const pattern = context.settings[directory];
     const basename = getBasename(context.file.uri);
@@ -48,10 +56,13 @@ export const FileNamingConvention: LiquidCheckDefinition<typeof schema> = {
             startIndex: 0,
             endIndex: 1,
           });
+
           return;
         }
 
-        if (regex.test(basename)) return;
+        if (regex.test(basename)) {
+          return;
+        }
 
         context.report({
           message: `File name "${basename}" in ${directory}/ does not match the expected pattern ${pattern}`,
