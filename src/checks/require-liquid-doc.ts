@@ -28,16 +28,15 @@ export const RequireLiquidDoc: LiquidCheckDefinition = {
         }
       },
 
-      async onCodePathEnd(file) {
+      async onCodePathEnd() {
         if (hasDoc) {
           return;
         }
 
-        const firstLineLength = file.source.split('\n').at(0)?.length ?? 0;
         context.report({
           message: 'Missing {% doc %} block. Document the parameters of this file with LiquidDoc.',
           startIndex: 0,
-          endIndex: Math.max(firstLineLength, Math.min(1, file.source.length)),
+          endIndex: 1,
         });
       },
     };

@@ -26,7 +26,7 @@ describe('RequireLiquidDoc', () => {
     expect(offenses).toHaveLength(1);
     expect(offenses.at(0)?.message).toMatch(/Missing \{% doc %\}/);
     expect(offenses.at(0)?.start.index).toBe(0);
-    expect(offenses.at(0)?.end.index).toBe('<div></div>'.length);
+    expect(offenses.at(0)?.end.index).toBe(1);
   });
 
   it('reports a block without a doc block', async () => {
