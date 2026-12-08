@@ -30,21 +30,3 @@ For more configuration options, see the [Theme Check configuration docs](https:/
 | `MaxSchemaSettings`      | Enforces a maximum number of settings in a schema block | Section and block files    | `warning`        | Yes                |
 | `NoInlineEventHandlers`  | Disallows inline event handler attributes (`onclick`)   | Liquid files               | `warning`        | Yes                |
 | `NoInlineStyle`          | Disallows inline styles with static CSS declarations    | Liquid files               | `warning`        | Yes                |
-
-### `FileNamingConvention`
-
-Set `format` to one of `kebab-case` (default), `snake_case`, `camelCase` or `PascalCase`. Snippets and blocks may be prefixed with `_` to mark them as private.
-
-```yaml
-FileNamingConvention:
-  enabled: true
-  format: snake_case
-```
-
-To use a naming rule that isn't covered by `format`, set a regular expression per directory with `snippets`, `blocks` or `sections`. A directory with a regular expression ignores `format`.
-
-```yaml
-FileNamingConvention:
-  enabled: true
-  snippets: '^ui-[a-z0-9-]+$'
-```
