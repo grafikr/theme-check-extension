@@ -2,11 +2,23 @@ DeprecateSectionBlocks:
   enabled: true
   severity: warning
 
+FileNamingConvention:
+  enabled: true
+  severity: warning
+
 MaxLines:
   enabled: true
   severity: warning
 
 MaxSchemaSettings:
+  enabled: true
+  severity: warning
+
+NoInlineEventHandlers:
+  enabled: true
+  severity: warning
+
+NoInlineStyle:
   enabled: true
   severity: warning
 
