@@ -18,6 +18,7 @@ const hasStaticDeclaration = (value: string) =>
   value.split(/[;\u0000]/).some((declaration) => {
     const colon = declaration.indexOf(':');
     const property = declaration.slice(0, colon).trim();
+
     return colon !== -1 && property !== '' && !property.startsWith('--');
   });
 
@@ -39,7 +40,9 @@ export const NoInlineStyle: LiquidCheckDefinition = {
     const visit = ({ name, value, position }: Attr) => {
       const nameNode = name.at(0);
       const isStyle = name.length === 1 && nameNode?.type === 'TextNode' && nameNode.value.toLowerCase() === 'style';
-      if (!isStyle || !hasStaticDeclaration(flatten(value))) return;
+      if (!isStyle || !hasStaticDeclaration(flatten(value))) {
+        return;
+      }
 
       context.report({
         message:
