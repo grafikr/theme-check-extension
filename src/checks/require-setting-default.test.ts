@@ -5,11 +5,8 @@ import { RequireSettingDefault } from './require-setting-default.js';
 const sectionFile = 'sections/my-section.liquid';
 const blockFile = 'blocks/my-block.liquid';
 
-function makeSource(schema: object): string {
-  return ['<div></div>', '{% schema %}', JSON.stringify({ name: 'My section', ...schema }), '{% endschema %}'].join(
-    '\n',
-  );
-}
+const makeSource = (schema: object) =>
+  ['<div></div>', '{% schema %}', JSON.stringify({ name: 'My section', ...schema }), '{% endschema %}'].join('\n');
 
 const run = (files: Record<string, string>, settings: object = {}) =>
   check(files, [RequireSettingDefault], {}, { RequireSettingDefault: { enabled: true, ...settings } });
