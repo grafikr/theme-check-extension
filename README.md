@@ -27,4 +27,5 @@ For more configuration options, see the [Theme Check configuration docs](https:/
 | `DeprecateSectionBlocks` | Warns against using section blocks                      | Section files           | `warning`        | Yes                |
 | `MaxLines`               | Enforces a maximum number of lines per file             | Liquid files            | `warning`        | Yes                |
 | `MaxSchemaSettings`      | Enforces a maximum number of settings in a schema block | Section and block files | `warning`        | Yes                |
+| `NoInlineEventHandlers`  | Disallows inline event handler attributes (`onclick`)   | Liquid files            | `warning`        | Yes                |
 | `NoInlineStyle`          | Disallows inline styles with static CSS declarations    | Liquid files            | `warning`        | Yes                |
