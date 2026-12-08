@@ -62,6 +62,7 @@ export const RedundantPresetSettings: LiquidCheckDefinition = {
           }
 
           const blockSchema = (await context.getBlockSchema?.(type))?.validSchema;
+
           return blockSchema instanceof Error ? undefined : blockSchema?.settings;
         };
 
@@ -75,11 +76,15 @@ export const RedundantPresetSettings: LiquidCheckDefinition = {
 
           for (const [id, value] of Object.entries(item.settings ?? {})) {
             const definition = definitions?.find((setting) => 'id' in setting && setting.id === id);
-            if (!definition || !('default' in definition) || !isEqual(value, definition.default)) continue;
+            if (!definition || !('default' in definition) || !isEqual(value, definition.default)) {
+              continue;
+            }
 
             const propertyNode =
               settingsNode?.type === 'Object' && settingsNode.children.find((property) => property.key.value === id);
-            if (!propertyNode) continue;
+            if (!propertyNode) {
+              continue;
+            }
 
             context.report({
               message: `Setting '${id}' is set to its default value (${JSON.stringify(value)}) and can be omitted from the preset.`,
