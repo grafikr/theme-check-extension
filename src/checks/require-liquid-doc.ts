@@ -15,17 +15,23 @@ export const RequireLiquidDoc: LiquidCheckDefinition = {
   },
 
   create(context) {
-    if (!isSnippet(context.file.uri) && !isBlock(context.file.uri)) return {};
+    if (!isSnippet(context.file.uri) && !isBlock(context.file.uri)) {
+      return {};
+    }
 
     let hasDoc = false;
 
     return {
       async LiquidRawTag(node) {
-        if (node.name === 'doc') hasDoc = true;
+        if (node.name === 'doc') {
+          hasDoc = true;
+        }
       },
 
       async onCodePathEnd(file) {
-        if (hasDoc) return;
+        if (hasDoc) {
+          return;
+        }
 
         const firstLineLength = file.source.split('\n').at(0)?.length ?? 0;
         context.report({
