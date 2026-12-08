@@ -30,3 +30,4 @@ For more configuration options, see the [Theme Check configuration docs](https:/
 | `MaxSchemaSettings`      | Enforces a maximum number of settings in a schema block | Section and block files    | `warning`        | Yes                |
 | `NoInlineEventHandlers`  | Disallows inline event handler attributes (`onclick`)   | Liquid files               | `warning`        | Yes                |
 | `NoInlineStyle`          | Disallows inline styles with static CSS declarations    | Liquid files               | `warning`        | Yes                |
+| `RequireLiquidDoc`       | Requires a `{% doc %}` block                            | Snippet and block files    | `warning`        | Yes                |
