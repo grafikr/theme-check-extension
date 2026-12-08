@@ -1,15 +1,23 @@
 import type { LiquidCheckDefinition } from '@shopify/theme-check-common';
 import { isBlock, isSection, isSnippet, SchemaProp, Severity, SourceCodeType } from '@shopify/theme-check-common';
 
-const KEBAB_CASE = '[a-z0-9]+(-[a-z0-9]+)*';
-
-const schema = {
-  snippets: SchemaProp.string(`^_?${KEBAB_CASE}$`),
-  blocks: SchemaProp.string(`^_?${KEBAB_CASE}$`),
-  sections: SchemaProp.string(`^${KEBAB_CASE}$`),
+const FORMATS: Record<string, string> = {
+  'kebab-case': '[a-z0-9]+(-[a-z0-9]+)*',
+  snake_case: '[a-z0-9]+(_[a-z0-9]+)*',
+  camelCase: '[a-z][a-z0-9]*([A-Z][a-z0-9]*)*',
+  PascalCase: '([A-Z][a-z0-9]*)+',
 };
 
-const getDirectory = (uri: string) => {
+const schema = {
+  format: SchemaProp.string('kebab-case'),
+  snippets: SchemaProp.string().optional(),
+  blocks: SchemaProp.string().optional(),
+  sections: SchemaProp.string().optional(),
+};
+
+type Directory = 'snippets' | 'blocks' | 'sections';
+
+const getDirectory = (uri: string): Directory | undefined => {
   if (isSnippet(uri)) {
     return 'snippets';
   }
@@ -22,6 +30,16 @@ const getDirectory = (uri: string) => {
 };
 
 const getBasename = (uri: string) => decodeURIComponent(uri.split('/').pop() ?? '').replace(/\.liquid$/, '');
+
+// Snippets and blocks may be prefixed with an underscore to mark them as private.
+const getFormatPattern = (format: string, directory: Directory) => {
+  const pattern = FORMATS[format];
+  if (!pattern) {
+    return;
+  }
+
+  return directory === 'sections' ? `^${pattern}$` : `^_?${pattern}$`;
+};
 
 export const FileNamingConvention: LiquidCheckDefinition<typeof schema> = {
   meta: {
@@ -42,11 +60,23 @@ export const FileNamingConvention: LiquidCheckDefinition<typeof schema> = {
       return {};
     }
 
-    const pattern = context.settings[directory];
+    const { format } = context.settings;
+    const customPattern = context.settings[directory];
     const basename = getBasename(context.file.uri);
 
     return {
       async onCodePathStart() {
+        const pattern = customPattern ?? getFormatPattern(format, directory);
+        if (!pattern) {
+          context.report({
+            message: `Unknown format "${format}" for FileNamingConvention. Use one of: ${Object.keys(FORMATS).join(', ')}`,
+            startIndex: 0,
+            endIndex: 1,
+          });
+
+          return;
+        }
+
         let regex: RegExp;
         try {
           regex = new RegExp(pattern);
@@ -64,8 +94,9 @@ export const FileNamingConvention: LiquidCheckDefinition<typeof schema> = {
           return;
         }
 
+        const expected = customPattern ? `pattern ${customPattern}` : `format ${format}`;
         context.report({
-          message: `File name "${basename}" in ${directory}/ does not match the expected pattern ${pattern}`,
+          message: `File name "${basename}" in ${directory}/ does not match the expected ${expected}`,
           startIndex: 0,
           endIndex: 1,
         });

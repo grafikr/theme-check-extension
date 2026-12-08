@@ -28,3 +28,21 @@ For more configuration options, see the [Theme Check configuration docs](https:/
 | `FileNamingConvention`   | Enforces file name conventions (default kebab-case)     | Snippets, blocks, sections | `warning`        | Yes                |
 | `MaxLines`               | Enforces a maximum number of lines per file             | Liquid files               | `warning`        | Yes                |
 | `MaxSchemaSettings`      | Enforces a maximum number of settings in a schema block | Section and block files    | `warning`        | Yes                |
+
+### `FileNamingConvention`
+
+Set `format` to one of `kebab-case` (default), `snake_case`, `camelCase` or `PascalCase`. Snippets and blocks may be prefixed with `_` to mark them as private.
+
+```yaml
+FileNamingConvention:
+  enabled: true
+  format: snake_case
+```
+
+To use a naming rule that isn't covered by `format`, set a regular expression per directory with `snippets`, `blocks` or `sections`. A directory with a regular expression ignores `format`.
+
+```yaml
+FileNamingConvention:
+  enabled: true
+  snippets: '^ui-[a-z0-9-]+$'
+```
