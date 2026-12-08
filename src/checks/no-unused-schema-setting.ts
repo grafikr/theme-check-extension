@@ -37,7 +37,10 @@ export const NoUnusedSchemaSetting: LiquidCheckDefinition = {
         const second = lookups.at(1);
 
         if (name === 'settings') {
-          if (first?.type === 'String') usedIds.add(first.value);
+          if (first?.type === 'String') {
+            usedIds.add(first.value);
+          }
+
           return;
         }
 
