@@ -4,6 +4,7 @@ import { MaxLines } from './checks/max-lines.js';
 import { MaxSchemaSettings } from './checks/max-schema-settings.js';
 import { NoInlineEventHandlers } from './checks/no-inline-event-handlers.js';
 import { NoInlineStyle } from './checks/no-inline-style.js';
+import { RequireLiquidDoc } from './checks/require-liquid-doc.js';
 import { RequireSettingDefault } from './checks/require-setting-default.js';
 
 export const checks = [
@@ -13,5 +14,6 @@ export const checks = [
   MaxSchemaSettings,
   NoInlineEventHandlers,
   NoInlineStyle,
+  RequireLiquidDoc,
   RequireSettingDefault,
 ];

@@ -22,6 +22,10 @@ NoInlineStyle:
   enabled: true
   severity: warning
 
+RequireLiquidDoc:
+  enabled: true
+  severity: warning
+
 RequireSettingDefault:
   enabled: true
   severity: warning
