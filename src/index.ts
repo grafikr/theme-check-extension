@@ -7,6 +7,7 @@ import { NoInlineStyle } from './checks/no-inline-style.js';
 import { NoUnusedSchemaSetting } from './checks/no-unused-schema-setting.js';
 import { RedundantPresetSettings } from './checks/redundant-preset-settings.js';
 import { RequireLiquidDoc } from './checks/require-liquid-doc.js';
+import { RequireSettingDefault } from './checks/require-setting-default.js';
 
 export const checks = [
   DeprecateSectionBlocks,
@@ -18,4 +19,5 @@ export const checks = [
   NoUnusedSchemaSetting,
   RedundantPresetSettings,
   RequireLiquidDoc,
+  RequireSettingDefault,
 ];
