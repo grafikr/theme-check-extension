@@ -32,3 +32,4 @@ For more configuration options, see the [Theme Check configuration docs](https:/
 | `NoInlineStyle`          | Disallows inline styles with static CSS declarations    | Liquid files               | `warning`        | Yes                |
 | `NoUnusedSchemaSetting`  | Reports schema settings never read in the file          | Section and block files    | `warning`        | Yes                |
 | `RequireLiquidDoc`       | Requires a `{% doc %}` block                            | Snippet and block files    | `warning`        | Yes                |
+| `RequireSettingDefault`  | Requires a default value on configured setting types    | Section and block files    | `warning`        | Yes                |
