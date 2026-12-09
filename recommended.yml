@@ -22,6 +22,10 @@ NoInlineStyle:
   enabled: true
   severity: warning
 
+NoUnusedSchemaSetting:
+  enabled: true
+  severity: warning
+
 RedundantPresetSettings:
   enabled: true
   severity: warning
