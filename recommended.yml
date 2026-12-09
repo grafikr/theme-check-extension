@@ -25,3 +25,7 @@ NoInlineStyle:
 NoUnusedSchemaSetting:
   enabled: true
   severity: warning
+
+RequireLiquidDoc:
+  enabled: true
+  severity: warning
