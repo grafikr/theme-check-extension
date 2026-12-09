@@ -26,6 +26,10 @@ NoUnusedSchemaSetting:
   enabled: true
   severity: warning
 
+RedundantPresetSettings:
+  enabled: true
+  severity: warning
+
 RequireLiquidDoc:
   enabled: true
   severity: warning

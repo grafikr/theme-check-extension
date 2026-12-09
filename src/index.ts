@@ -5,6 +5,7 @@ import { MaxSchemaSettings } from './checks/max-schema-settings.js';
 import { NoInlineEventHandlers } from './checks/no-inline-event-handlers.js';
 import { NoInlineStyle } from './checks/no-inline-style.js';
 import { NoUnusedSchemaSetting } from './checks/no-unused-schema-setting.js';
+import { RedundantPresetSettings } from './checks/redundant-preset-settings.js';
 import { RequireLiquidDoc } from './checks/require-liquid-doc.js';
 import { RequireSettingDefault } from './checks/require-setting-default.js';
 
@@ -16,6 +17,7 @@ export const checks = [
   NoInlineEventHandlers,
   NoInlineStyle,
   NoUnusedSchemaSetting,
+  RedundantPresetSettings,
   RequireLiquidDoc,
   RequireSettingDefault,
 ];
