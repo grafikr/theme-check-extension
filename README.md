@@ -31,3 +31,4 @@ For more configuration options, see the [Theme Check configuration docs](https:/
 | `NoInlineEventHandlers`   | Disallows inline event handler attributes (`onclick`)   | Liquid files               | `warning`        | Yes                |
 | `NoInlineStyle`           | Disallows inline styles with static CSS declarations    | Liquid files               | `warning`        | Yes                |
 | `RedundantPresetSettings` | Warns when a preset sets a setting to its default value | Section and block files    | `warning`        | Yes                |
+| `RequireLiquidDoc`        | Requires a `{% doc %}` block                            | Snippet and block files    | `warning`        | Yes                |
