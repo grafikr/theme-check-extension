@@ -30,6 +30,10 @@ RedundantPresetSettings:
   enabled: true
   severity: warning
 
+RequireBlockAttribute:
+  enabled: true
+  severity: warning
+
 RequireLiquidDoc:
   enabled: true
   severity: warning
