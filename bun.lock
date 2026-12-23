@@ -15,9 +15,9 @@
   "packages": {
     "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.0", "", {}, "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="],
 
-    "@shopify/liquid-html-parser": ["@shopify/liquid-html-parser@2.12.3", "", { "dependencies": { "line-column": "^1.0.2" } }, "sha512-uW0L1X3HJPCWTI/9aexbXs14raMuBFyrXoCdree2ytybqs5vuqmQ8mNDzCLMuWkiJrbOLwQR6aXnPhBmQcBuOQ=="],
+    "@shopify/liquid-html-parser": ["@shopify/liquid-html-parser@2.13.0", "", { "dependencies": { "line-column": "^1.0.2" } }, "sha512-XKNDILfPDSnl9D7xBNSigm3foG1e8/yH+l9+mrjb5JX5vEuQGGms53YLftuEKykljnb6t4po5WH/VecQzewtvA=="],
 
-    "@shopify/theme-check-common": ["@shopify/theme-check-common@4.1.0", "", { "dependencies": { "@shopify/liquid-html-parser": "2.12.3", "cross-fetch": "^4.0.0", "jsonc-parser": "^3.2.0", "line-column": "^1.0.2", "lodash": "^4.18.1", "minimatch": "^11.0.9", "postcss": "^8.5.18", "postcss-safe-parser": "^7.0.1", "postcss-selector-parser": "^7.1.6", "vscode-json-languageservice": "^5.3.10", "vscode-uri": "^3.0.7" } }, "sha512-lW+/ERDjYFJ3mGYq+pe3oLyJ2vSiaYQHqlrFFf1R6vTFjEob17sHMDPvwTtDYEG8gdD2ifEY1Uee2ICJEbQUTA=="],
+    "@shopify/theme-check-common": ["@shopify/theme-check-common@4.2.0", "", { "dependencies": { "@shopify/liquid-html-parser": "2.13.0", "cross-fetch": "^4.0.0", "jsonc-parser": "^3.2.0", "line-column": "^1.0.2", "lodash": "^4.18.1", "minimatch": "^11.0.9", "postcss": "^8.5.18", "postcss-safe-parser": "^7.0.1", "postcss-selector-parser": "^7.1.6", "vscode-json-languageservice": "^5.3.10", "vscode-uri": "^3.0.7" } }, "sha512-9kXqiB3QL61m6HuMmva41iwqE8YlMycjZLiHOh8/bKtzYKaT4AGtdqvqY7c7or9zzOi51dTUFsXg2EX35jDgfw=="],
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
